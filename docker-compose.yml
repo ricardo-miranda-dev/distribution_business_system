@@ -1,0 +1,51 @@
+services:
+  app_dist:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: dist_app
+    restart: unless-stopped
+    ports:
+      - "8877:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db87
+    networks:
+      - laravel87
+
+  db87:
+    image: mysql:8.0
+    container_name: laravel87_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: laravel10demo
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: 1q2w3e4r5t*laravel
+    ports:
+      - "3871:3306"
+    volumes:
+      - dbdata87:/var/lib/mysql
+    networks:
+      - laravel87
+  phpmyadmin87:
+    image: phpmyadmin/phpmyadmin
+    container_name: laravel87_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8781:80"
+    environment:
+      PMA_HOST: db87
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+    depends_on:
+      - db87
+    networks:
+      - laravel87
+
+networks:
+  laravel87:
+
+volumes:
+  dbdata87:
